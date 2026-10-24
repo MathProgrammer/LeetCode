@@ -1,0 +1,117 @@
+Whenever we have to count triplets, it is a good idea to fix the middle. 
+Suppose we fix j and have to count the number of i and k, how do we do that ? 
+
+Let us ask a simpler question - 
+
+1. How many substrings ending at S[j] have exactly 3 distinct characters ? 
+2. How many substrings starting at S[j] have exactly 3 distinct characters ? 
+
+-----
+
+Let R be position of 3rd distinct character going backwards from S[j] 
+Let L be position of 4th distinct character going backwards from S[j] 
+
+All strings beginning from (L, R] and ending at S[j] will have exactly 3 distinct characters. 
+
+Similarly, if L is the position of 3rd distinct character starting from S[j] 
+and R is the position of the 4th distinct character starting from S[j], 
+
+All strings beginning at S[j] and ending at [L, R) will have exactly 3 distinct characters. 
+
+The number of good triplets is simply the product of 
+
+1. Number of strings ending at S[j] with exactly 3 distinct characters 
+2. Number of strings beginning at S[j + 1] with exactly 3 distinct characters
+
+-----
+
+Since this is based on the english alphabet, there can be atmost 26 distinct letters in any substring 
+
+For each index i, store the first occurence of each of the 26 alphabets going backwards from S[j] 
+
+Sort this and we can easily find the 3rd and 4th occurence. 
+
+We can do the same process for finding the 3rd and 4th occurence of the distinct character starting from S[j] 
+
+Just in the other direction. 
+
+-----
+
+class Solution 
+{
+    #define all(v) (v).begin(), (v).end()
+    
+    public:
+    long long countMagicalPairs(string s) 
+    {
+        const int NO_OF_ALPHABETS = 26; 
+        vector <vector <int> > previous(s.size(), vector <int> (NO_OF_ALPHABETS, -1)); 
+        for(int i = 0; i < s.size(); i++)
+        {
+            for(int alpha = 0; i > 0 && alpha < NO_OF_ALPHABETS; alpha++)
+            {
+                previous[i][alpha] = previous[i - 1][alpha];
+            }
+
+            previous[i][s[i] - 'a'] = i;
+        }
+
+        vector <vector <int> > next(s.size() + 1, vector <int> (NO_OF_ALPHABETS, s.size())); 
+        for(int i = s.size() - 1; i >= 0; i--)
+        {
+            for(int alpha = 0; alpha < NO_OF_ALPHABETS; alpha++)
+            {
+                next[i][alpha] = next[i + 1][alpha];
+            }
+
+            next[i][s[i] - 'a'] = i;
+        }
+
+        long long good_triplets = 0;
+        for(int j = 0; j < s.size() - 1; j++)
+        {
+            vector <int> previous_occurences, next_occurences; 
+            for(int alpha = 0; alpha < NO_OF_ALPHABETS; alpha++)
+            {
+                if(previous[j][alpha] != -1)
+                {
+                    previous_occurences.push_back(previous[j][alpha]);
+                }
+
+                if(next[j + 1][alpha] != -1)
+                {
+                    next_occurences.push_back(next[j + 1][alpha]);
+                }
+            }
+
+            sort(all(previous_occurences)); 
+            reverse(all(previous_occurences));
+            sort(all(next_occurences));
+
+            vector <int> prefix_with_distinct(NO_OF_ALPHABETS + 1);
+            for(int distinct_count = 1, i = 0; i < previous_occurences.size(); i++, distinct_count++)
+            {
+                int left = (i == previous_occurences.size() - 1 ? -1 : previous_occurences[i + 1]); 
+                int right = previous_occurences[i];
+                int segment_size = right - left;
+                prefix_with_distinct[distinct_count] = segment_size;
+            }
+
+            vector <int> suffix_with_distinct(NO_OF_ALPHABETS + 1);
+            for(int distinct_count = 1, i = 0; i < next_occurences.size(); i++, distinct_count++)
+            {
+                int left =  next_occurences[i]; 
+                int right = (i == next_occurences.size() - 1 ? s.size() : next_occurences[i + 1]);
+                int segment_size = right - left;
+                suffix_with_distinct[distinct_count] = segment_size;
+            }
+
+            for(int alpha = 1; alpha <= NO_OF_ALPHABETS; alpha++)
+            {
+                good_triplets += prefix_with_distinct[alpha]*1LL*suffix_with_distinct[alpha];
+            }
+        }
+
+        return good_triplets;
+    }
+};

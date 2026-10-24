@@ -1,0 +1,26 @@
+Let f(i) be the number of good subarrays ending at A[i] 
+
+If A[i] is in the bounds, then f(i) = 1 + f(i - 1), and 0 otherwise. 
+
+The answer is simply the sum of f over the entire array. 
+
+We can keep a running variable to store the value of each f(i), since we only need f(i - 1) at any given point of time. 
+
+-----
+
+class Solution {
+public:
+    long long countSubarrays(vector<int>& nums, int minK, int maxK) 
+    {
+        long long good_subarrays = 0, good_subarrays_here = 0; 
+        for(int i = 0; i < nums.size(); i++)
+        {
+            int is_good = (minK <= nums[i] && nums[i] <= maxK);
+
+            good_subarrays_here = (is_good ? 1 + good_subarrays_here : 0);
+            good_subarrays += good_subarrays_here;
+        }
+
+        return good_subarrays;
+    }
+};
